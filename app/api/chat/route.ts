@@ -28,8 +28,8 @@ export async function POST(req: NextRequest) {
       ...cur,
       chatHistory: [
         ...cur.chatHistory,
-        { role: "user", content: question, ts: now },
-        { role: "assistant", content: JSON.stringify(answer), ts: now },
+        { role: "user" as const, content: question, ts: now },
+        { role: "assistant" as const, content: JSON.stringify(answer), ts: now },
       ].slice(-40),
     }));
 

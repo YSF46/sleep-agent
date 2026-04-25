@@ -1,5 +1,5 @@
 import "./globals.css";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Fraunces } from "next/font/google";
 import Nav from "@/components/Nav";
 
@@ -19,8 +19,13 @@ const fraunces = Fraunces({
 export const metadata: Metadata = {
   title: "Sleep Agent",
   description: "Premium sleep optimization for students.",
+};
+
+export const viewport: Viewport = {
   themeColor: "#15090C",
-  viewport: "width=device-width, initial-scale=1, viewport-fit=cover",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

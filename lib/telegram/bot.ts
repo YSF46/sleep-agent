@@ -167,8 +167,8 @@ export function buildBot(): Telegraf {
         ...cur,
         chatHistory: [
           ...cur.chatHistory,
-          { role: "user", content: text, ts: now },
-          { role: "assistant", content: JSON.stringify(answer), ts: now },
+          { role: "user" as const, content: text, ts: now },
+          { role: "assistant" as const, content: JSON.stringify(answer), ts: now },
         ].slice(-40),
       }));
     } catch (e: any) {
