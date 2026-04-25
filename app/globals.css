@@ -2,25 +2,85 @@
 @tailwind components;
 @tailwind utilities;
 
-html, body { background: #0a0a0f; color: #e7e7ee; }
-body { font-feature-settings: "ss01", "cv11"; }
+html, body {
+  background: #15090C;
+  color: #F5EBE0;
+}
 
+body {
+  font-feature-settings: "ss01", "cv11";
+  background-image:
+    radial-gradient(50% 30% at 50% 0%, rgba(201,168,118,0.08), transparent 70%),
+    radial-gradient(60% 40% at 100% 100%, rgba(74,40,50,0.35), transparent 60%);
+  background-attachment: fixed;
+}
+
+/* Premium card with subtle ring + warm shadow */
 .card {
-  @apply bg-ink-900 border border-white/5 rounded-xl p-5;
+  @apply bg-wine-900/80 backdrop-blur-sm border border-cream/10 rounded-2xl p-6 shadow-glow;
+  background-image: linear-gradient(180deg, rgba(255,255,255,0.02) 0%, transparent 30%);
 }
+
+.card-soft {
+  @apply bg-wine-850/70 backdrop-blur border border-cream/5 rounded-xl p-4;
+}
+
 .btn {
-  @apply inline-flex items-center justify-center px-4 py-2 rounded-lg text-sm font-medium transition;
+  @apply inline-flex items-center justify-center px-5 py-2.5 rounded-full text-sm font-medium tracking-wide transition-all duration-200 ease-out;
 }
+
 .btn-primary {
-  @apply btn bg-accent text-ink-950 hover:bg-accent-soft;
+  @apply btn bg-champagne text-wine-950 hover:bg-champagne-soft hover:shadow-glow active:scale-[0.98];
 }
+
 .btn-ghost {
-  @apply btn border border-white/10 hover:bg-white/5;
+  @apply btn border border-cream/15 text-cream hover:bg-cream/5 hover:border-cream/25 active:scale-[0.98];
 }
+
+.btn-link {
+  @apply text-champagne hover:text-champagne-soft underline underline-offset-4 decoration-champagne/40 hover:decoration-champagne;
+}
+
 .input {
-  @apply w-full bg-ink-950 border border-white/10 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-accent;
+  @apply w-full bg-wine-950/60 border border-cream/10 rounded-lg px-3.5 py-2.5 text-sm text-cream placeholder:text-cream-dim focus:outline-none focus:border-champagne/60 focus:bg-wine-950 transition-colors;
 }
-.label { @apply text-xs uppercase tracking-wide text-white/50 mb-1; }
+
+.label {
+  @apply text-[10px] uppercase tracking-[0.18em] text-cream-dim mb-1.5 font-medium;
+}
+
 .kbd {
-  @apply font-mono text-xs px-1.5 py-0.5 rounded bg-white/10 border border-white/10;
+  @apply font-mono text-xs px-1.5 py-0.5 rounded bg-cream/10 border border-cream/10 text-cream-muted;
+}
+
+.serif-display {
+  @apply font-serif tracking-tight;
+  font-feature-settings: "ss01", "ss02";
+}
+
+/* Animated number ticker */
+@keyframes shine {
+  0% { background-position: 200% center; }
+  100% { background-position: -200% center; }
+}
+
+.shimmer {
+  background: linear-gradient(90deg, #E2C699 0%, #FFF6E2 50%, #E2C699 100%);
+  background-size: 200% auto;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: shine 4s linear infinite;
+}
+
+/* Subtle hairline divider with gradient fade */
+.hairline {
+  border: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(201,168,118,0.22), transparent);
+}
+
+::selection {
+  background: rgba(201,168,118,0.4);
+  color: #15090C;
 }

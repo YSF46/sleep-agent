@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Reveal, Stagger, StaggerItem } from "@/components/Reveal";
 
 const empty = {
   name: "",
@@ -62,13 +63,18 @@ export default function Onboarding() {
   }
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Profile</h1>
-      <p className="text-sm text-white/60">
-        Used to personalize every answer. Stored locally in <span className="kbd">data/store.json</span>.
-      </p>
+    <div className="space-y-8">
+      <Reveal>
+        <div>
+          <div className="text-[10px] uppercase tracking-[0.25em] text-champagne mb-2">Profil</div>
+          <h1 className="serif-display text-4xl text-cream">Tes données</h1>
+          <p className="text-sm text-cream-muted mt-3">
+            Utilisé pour personnaliser chaque réponse. Stocké localement dans <span className="kbd">data/store.json</span>.
+          </p>
+        </div>
+      </Reveal>
 
-      <Section title="You">
+      <Section title="Toi">
         <Field label="Name (optional)">
           <input className="input" value={form.name ?? ""} onChange={(e) => set("name", e.target.value)} />
         </Field>
@@ -91,7 +97,7 @@ export default function Onboarding() {
         </Field>
       </Section>
 
-      <Section title="Schedule">
+      <Section title="Horaires">
         <Field label="Weekday bedtime">
           <input className="input" type="time" value={form.weekdayBedtime} onChange={(e) => set("weekdayBedtime", e.target.value)} />
         </Field>
@@ -115,7 +121,7 @@ export default function Onboarding() {
         </Field>
       </Section>
 
-      <Section title="Sleep">
+      <Section title="Sommeil">
         <Field label="Time to fall asleep (min)">
           <input className="input" type="number" value={form.fallAsleepMin} onChange={(e) => set("fallAsleepMin", +e.target.value)} />
         </Field>
@@ -133,7 +139,7 @@ export default function Onboarding() {
         </Field>
       </Section>
 
-      <Section title="Caffeine">
+      <Section title="Caféine">
         <Field label="Drinks / day">
           <input className="input" type="number" value={form.caffeine.drinksPerDay} onChange={(e) => set("caffeine.drinksPerDay", +e.target.value)} />
         </Field>
@@ -152,11 +158,11 @@ export default function Onboarding() {
         </Field>
       </Section>
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 sticky bottom-4">
         <button className="btn-primary" onClick={save} disabled={saving}>
-          {saving ? "Saving..." : "Save & continue"}
+          {saving ? "Enregistrement…" : "Enregistrer & continuer"}
         </button>
-        {err && <span className="text-sm text-red-400">{err}</span>}
+        {err && <span className="text-sm text-rose-300">{err}</span>}
       </div>
     </div>
   );
@@ -164,10 +170,12 @@ export default function Onboarding() {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="card">
-      <h2 className="text-sm uppercase tracking-wide text-white/50 mb-4">{title}</h2>
-      <div className="grid md:grid-cols-3 gap-4">{children}</div>
-    </div>
+    <Reveal>
+      <div className="card">
+        <h2 className="serif-display text-xl text-champagne mb-5">{title}</h2>
+        <div className="grid md:grid-cols-3 gap-4">{children}</div>
+      </div>
+    </Reveal>
   );
 }
 

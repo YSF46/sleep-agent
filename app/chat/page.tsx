@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Reveal } from "@/components/Reveal";
 
 type Answer = {
   direct_answer: string;
@@ -14,10 +16,10 @@ type Answer = {
 type Turn = { role: "user" | "assistant"; content: string };
 
 const SUGGESTIONS = [
-  "Why am I tired even after 8 hours of sleep?",
-  "Should I nap 20 min or 90 min before my exam?",
-  "I drink coffee at 17:00 — is that too late?",
-  "How do I fix the Sunday-night problem?",
+  "Pourquoi je suis crevé même après 8h ?",
+  "Sieste 20 min ou 90 min avant un exam ?",
+  "Café à 17h, c'est trop tard ?",
+  "Comment fix le dimanche soir ?",
 ];
 
 export default function Chat() {
@@ -42,7 +44,7 @@ export default function Chat() {
     if (!question.trim()) return;
     setLoading(true);
     setErr(null);
-    setHistory((h) => [...h, { role: "user", content: question, ts: "" } as any]);
+    setHistory((h) => [...h, { role: "user", content: question } as any]);
     setQ("");
     const res = await fetch("/api/chat", {
       method: "POST",
@@ -52,89 +54,136 @@ export default function Chat() {
     setLoading(false);
     if (!res.ok) {
       const j = await res.json().catch(() => ({}));
-      setErr(j.error ?? "Something went wrong.");
+      setErr(j.error ?? "Erreur");
       return;
     }
     const { answer } = await res.json();
-    setHistory((h) => [...h, { role: "assistant", content: JSON.stringify(answer), ts: "" } as any]);
+    setHistory((h) => [...h, { role: "assistant", content: JSON.stringify(answer) } as any]);
   }
 
   return (
-    <div className="space-y-5">
-      <h1 className="text-2xl font-semibold tracking-tight">Ask the agent</h1>
+    <div className="space-y-6">
+      <Reveal>
+        <div>
+          <div className="text-[10px] uppercase tracking-[0.25em] text-champagne mb-2">Coach</div>
+          <h1 className="serif-display text-4xl text-cream">Une question ?</h1>
+        </div>
+      </Reveal>
 
-      <div className="card min-h-[300px] space-y-4">
-        {history.length === 0 && (
-          <div className="text-sm text-white/60">
-            Ask anything about your sleep, naps, caffeine, or focus. Try one:
-            <div className="mt-3 flex flex-wrap gap-2">
-              {SUGGESTIONS.map((s) => (
-                <button key={s} className="btn-ghost text-xs" onClick={() => ask(s)}>{s}</button>
-              ))}
+      <Reveal delay={0.1}>
+        <div className="card min-h-[360px] space-y-4">
+          {history.length === 0 && (
+            <div className="text-sm text-cream-muted">
+              Pose ce que tu veux sur ton sommeil, tes siestes, la caféine, ou ton focus. Quelques exemples :
+              <div className="mt-4 flex flex-wrap gap-2">
+                {SUGGESTIONS.map((s) => (
+                  <motion.button
+                    key={s}
+                    whileHover={{ y: -2 }}
+                    whileTap={{ scale: 0.97 }}
+                    className="btn-ghost text-xs"
+                    onClick={() => ask(s)}
+                  >
+                    {s}
+                  </motion.button>
+                ))}
+              </div>
             </div>
-          </div>
-        )}
-        {history.map((t, i) => (
-          <Bubble key={i} turn={t} />
-        ))}
-        {loading && <div className="text-sm text-white/50">Reasoning…</div>}
-        <div ref={endRef} />
-      </div>
+          )}
+          <AnimatePresence initial={false}>
+            {history.map((t, i) => (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+              >
+                <Bubble turn={t} />
+              </motion.div>
+            ))}
+          </AnimatePresence>
+          {loading && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="flex items-center gap-1.5 text-sm text-cream-dim"
+            >
+              <Dot delay={0} />
+              <Dot delay={0.15} />
+              <Dot delay={0.3} />
+              <span className="ml-2">Réflexion…</span>
+            </motion.div>
+          )}
+          <div ref={endRef} />
+        </div>
+      </Reveal>
 
-      {err && <p className="text-sm text-red-400">{err}</p>}
+      {err && <p className="text-sm text-rose-300">{err}</p>}
 
       <form
-        className="flex gap-2"
+        className="flex gap-2 sticky bottom-4"
         onSubmit={(e) => { e.preventDefault(); ask(q); }}
       >
         <input
           className="input"
-          placeholder="Ask a sleep question…"
+          placeholder="Pose ta question…"
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
-        <button className="btn-primary" disabled={loading}>{loading ? "…" : "Send"}</button>
+        <button className="btn-primary" disabled={loading}>{loading ? "…" : "Envoyer"}</button>
       </form>
     </div>
+  );
+}
+
+function Dot({ delay }: { delay: number }) {
+  return (
+    <motion.span
+      animate={{ opacity: [0.2, 1, 0.2] }}
+      transition={{ duration: 1.2, repeat: Infinity, delay, ease: "easeInOut" }}
+      className="w-1.5 h-1.5 rounded-full bg-champagne"
+    />
   );
 }
 
 function Bubble({ turn }: { turn: Turn }) {
   if (turn.role === "user") {
     return (
-      <div className="border border-white/10 rounded-lg p-3 bg-white/5 text-sm">
-        <div className="text-[10px] uppercase tracking-wide text-white/40 mb-1">You</div>
+      <div className="border border-cream/10 rounded-xl px-4 py-3 bg-cream/5 text-sm text-cream max-w-[85%] ml-auto">
         {turn.content}
       </div>
     );
   }
   let answer: Answer | null = null;
-  try { answer = JSON.parse(turn.content); } catch { /* legacy/plain */ }
-  if (!answer) {
-    return <div className="text-sm">{turn.content}</div>;
-  }
+  try { answer = JSON.parse(turn.content); } catch {}
+  if (!answer) return <div className="text-sm">{turn.content}</div>;
+
+  const conf = answer.confidence === "high" ? "text-emerald-300" : answer.confidence === "medium" ? "text-champagne" : "text-rose-300";
+
   return (
-    <div className="border border-accent/30 rounded-lg p-4 bg-accent/5 text-sm space-y-3">
-      <div className="text-[10px] uppercase tracking-wide text-accent">Sleep agent · {answer.confidence} confidence</div>
-      <p className="font-medium text-white">{answer.direct_answer}</p>
-      <p className="text-white/70">{answer.explanation}</p>
-      <div className="text-white/80 border-l-2 border-accent/50 pl-3 italic">
+    <div className="border border-champagne/20 rounded-2xl bg-wine-850/60 backdrop-blur p-5 text-sm space-y-4 shadow-glow">
+      <p className="serif-display text-lg text-cream leading-snug">{answer.direct_answer}</p>
+      <p className="text-cream-muted leading-relaxed">{answer.explanation}</p>
+      <div className="text-cream/95 border-l-2 border-champagne/50 pl-3 italic">
         {answer.personalized_insight}
       </div>
       <div>
-        <div className="label">Do this</div>
-        <ul className="list-disc list-inside space-y-1 text-white/85">
-          {answer.action_steps.map((a, i) => <li key={i}>{a}</li>)}
+        <div className="label">Action</div>
+        <ul className="space-y-1.5 mt-1">
+          {answer.action_steps.map((a, i) => (
+            <li key={i} className="flex gap-2.5 text-cream/95">
+              <span className="text-champagne shrink-0">▸</span>
+              <span>{a}</span>
+            </li>
+          ))}
         </ul>
       </div>
       {answer.caveats?.length ? (
-        <div className="text-xs text-white/50">
-          <div className="label">Caveats</div>
-          <ul className="list-disc list-inside">
-            {answer.caveats.map((c, i) => <li key={i}>{c}</li>)}
-          </ul>
+        <div className="text-xs text-cream-dim italic">
+          {answer.caveats[0]}
         </div>
       ) : null}
+      <div className={`text-[10px] uppercase tracking-wider ${conf}`}>· confiance {answer.confidence}</div>
     </div>
   );
 }

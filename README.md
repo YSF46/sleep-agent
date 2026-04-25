@@ -52,6 +52,34 @@ Smoke-test the agent without the UI:
 npm run test:agent
 ```
 
+Run the Telegram bot locally (polling mode, requires laptop on):
+
+```bash
+npm run bot
+```
+
+## Deploy to Vercel (24/7, free tier)
+
+The bot can run as a webhook on Vercel so it works without your laptop.
+
+1. Push the repo to GitHub.
+2. On [vercel.com](https://vercel.com) → Add New → Project → import the repo.
+3. Storage tab → Create Database → **Upstash Redis** (or "Marketplace KV"). Connect it. Vercel injects `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`.
+4. Settings → Environment Variables → add:
+   - `ANTHROPIC_API_KEY`
+   - `ANTHROPIC_MODEL=claude-sonnet-4-6`
+   - `TELEGRAM_BOT_TOKEN`
+   - `TELEGRAM_WEBHOOK_SECRET` (generate a random string, used to filter spam callers)
+5. Deploy. Note your URL, e.g. `https://sleep-agent.vercel.app`.
+6. Tell Telegram to use this URL (one curl):
+   ```bash
+   curl -X POST "https://api.telegram.org/bot<TOKEN>/setWebhook" \
+        -d "url=https://<your-vercel-url>/api/telegram-webhook?secret=<SECRET>"
+   ```
+7. Send a message to the bot from your phone. The bot now answers 24/7 even with your laptop closed.
+
+To switch back to local polling for development: `curl https://api.telegram.org/bot<TOKEN>/deleteWebhook` then `npm run bot`.
+
 ## File map
 
 - `lib/types.ts` — zod schemas for Profile, DailyLog, structured answers.

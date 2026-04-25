@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Reveal } from "@/components/Reveal";
 
 const defaultExam = (() => {
   const d = new Date();
@@ -38,118 +40,140 @@ export default function ExamPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Exam mode</h1>
-      <p className="text-sm text-white/60">
-        Enter your exam date and time. The agent computes a deterministic protocol
-        (bedtime, caffeine cutoff, wake, light, optional nap), then personalizes it
-        to your profile.
-      </p>
+    <div className="space-y-8">
+      <Reveal>
+        <div>
+          <div className="text-[10px] uppercase tracking-[0.25em] text-champagne mb-2">Exam mode</div>
+          <h1 className="serif-display text-4xl text-cream">Avant l'épreuve</h1>
+          <p className="text-sm text-cream-muted mt-3 max-w-2xl">
+            Donne la date/heure de ton exam. L'agent calcule un protocole déterministe
+            (coucher, cutoff café, réveil, lumière, sieste optionnelle), puis le personnalise.
+          </p>
+        </div>
+      </Reveal>
 
-      <div className="card flex flex-wrap items-end gap-3">
-        <label className="block">
-          <div className="label">Exam start</div>
-          <input
-            type="datetime-local"
-            className="input"
-            value={examLocal}
-            onChange={(e) => setExamLocal(e.target.value)}
-          />
-        </label>
-        <button className="btn-primary" onClick={generate} disabled={loading}>
-          {loading ? "Computing…" : "Generate plan"}
-        </button>
-      </div>
+      <Reveal delay={0.05}>
+        <div className="card flex flex-wrap items-end gap-3">
+          <label className="block flex-1 min-w-[200px]">
+            <div className="label">Début de l'exam</div>
+            <input
+              type="datetime-local"
+              className="input"
+              value={examLocal}
+              onChange={(e) => setExamLocal(e.target.value)}
+            />
+          </label>
+          <button className="btn-primary" onClick={generate} disabled={loading}>
+            {loading ? "Calcul…" : "Générer le protocole"}
+          </button>
+        </div>
+      </Reveal>
 
       {err && <p className="text-sm text-red-400">{err}</p>}
 
+      <AnimatePresence>
       {protocol && (
-        <div className="card space-y-4">
+        <motion.div
+          key="protocol"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="card space-y-5"
+        >
           <div className="flex items-baseline gap-3">
-            <h2 className="text-lg font-medium">Protocol</h2>
-            <span className="text-xs text-white/50">
-              {protocol.hours_until_exam}h until exam · deterministic
+            <h2 className="serif-display text-2xl text-cream">Protocole</h2>
+            <span className="text-[10px] uppercase tracking-[0.2em] text-cream-dim">
+              {protocol.hours_until_exam}h restant · déterministe
             </span>
           </div>
 
           <div className="grid md:grid-cols-2 gap-4 text-sm">
-            <Block title="Tonight">
-              <Row label="Caffeine cutoff" value={protocol.caffeine_cutoff} />
-              <Row label="Screens off" value={protocol.screens_cutoff} />
-              <Row label="Bedtime" value={protocol.recommended_bedtime} />
-              <Row label="Lights out" value={protocol.recommended_lights_out} />
+            <Block title="Ce soir">
+              <Row label="Stop caféine" value={protocol.caffeine_cutoff} />
+              <Row label="Écrans off" value={protocol.screens_cutoff} />
+              <Row label="Coucher" value={protocol.recommended_bedtime} />
+              <Row label="Lumière éteinte" value={protocol.recommended_lights_out} />
             </Block>
-            <Block title="Tomorrow">
-              <Row label="Wake" value={protocol.recommended_wake} />
-              <Row label="Light exposure" value={protocol.light_exposure_window} />
-              <Row label="First caffeine after" value={protocol.morning_caffeine_ok_after} />
+            <Block title="Demain">
+              <Row label="Réveil" value={protocol.recommended_wake} />
+              <Row label="Lumière forte" value={protocol.light_exposure_window} />
+              <Row label="1er café après" value={protocol.morning_caffeine_ok_after} />
               {protocol.midday_nap_window && (
-                <Row label="Pre-exam nap" value={protocol.midday_nap_window} />
+                <Row label="Sieste pré-exam" value={protocol.midday_nap_window} />
               )}
             </Block>
           </div>
 
           <div>
-            <div className="label">Reasoning</div>
-            <ul className="list-disc list-inside text-sm text-white/75 space-y-1">
+            <div className="label">Raisonnement</div>
+            <ul className="list-disc list-inside text-sm text-cream-muted space-y-1.5 marker:text-champagne/60">
               {protocol.reasoning.map((r: string, i: number) => <li key={i}>{r}</li>)}
             </ul>
           </div>
 
           <div>
-            <div className="label">Why these times for you</div>
-            <ul className="text-sm text-white/75 space-y-2">
+            <div className="label">Pourquoi ces heures pour toi</div>
+            <ul className="text-sm space-y-2.5">
               {protocol.trace.map((t: any, i: number) => (
-                <li key={i} className="border-l-2 border-accent/50 pl-3">
-                  <span className="font-mono text-accent">{t.value}</span>{" "}
-                  <span className="text-white/50">— {t.field}.</span>{" "}
-                  {t.why}
+                <li key={i} className="border-l-2 border-champagne/50 pl-3">
+                  <span className="font-mono text-champagne">{t.value}</span>{" "}
+                  <span className="text-cream-dim">— {t.field}.</span>{" "}
+                  <span className="text-cream-muted">{t.why}</span>
                 </li>
               ))}
             </ul>
           </div>
 
           <div>
-            <div className="label">Do not</div>
-            <ul className="list-disc list-inside text-sm text-red-300/90 space-y-1">
+            <div className="label">À ne pas faire</div>
+            <ul className="list-disc list-inside text-sm text-rose-300/90 space-y-1 marker:text-rose-400/60">
               {protocol.do_not.map((d: string, i: number) => <li key={i}>{d}</li>)}
             </ul>
           </div>
-        </div>
+        </motion.div>
       )}
+      </AnimatePresence>
 
+      <AnimatePresence>
       {plan && (
-        <div className="card space-y-4 border-accent/30">
-          <h2 className="text-lg font-medium">Personalized plan</h2>
-          <p className="font-medium">{plan.headline}</p>
+        <motion.div
+          key="plan"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.1 }}
+          className="card space-y-5 border-champagne/30"
+        >
+          <h2 className="serif-display text-2xl text-cream">Plan personnalisé</h2>
+          <p className="text-cream font-medium">{plan.headline}</p>
 
-          <Routine title="Tonight" items={plan.tonight} />
-          <Routine title="Tomorrow" items={plan.tomorrow} />
+          <Routine title="Ce soir" items={plan.tonight} />
+          <Routine title="Demain" items={plan.tomorrow} />
 
           <div>
-            <div className="label">For you specifically</div>
-            <ul className="list-disc list-inside text-sm text-white/80 space-y-1">
+            <div className="label">Pour toi spécifiquement</div>
+            <ul className="list-disc list-inside text-sm text-cream/90 space-y-1 marker:text-champagne/60">
               {plan.personalized_notes.map((n: string, i: number) => <li key={i}>{n}</li>)}
             </ul>
           </div>
 
           {plan.red_flags?.length > 0 && (
             <div>
-              <div className="label">Red flags for your profile</div>
-              <ul className="list-disc list-inside text-sm text-red-300/90 space-y-1">
+              <div className="label">Red flags pour ton profil</div>
+              <ul className="list-disc list-inside text-sm text-rose-300/90 space-y-1 marker:text-rose-400/60">
                 {plan.red_flags.map((r: string, i: number) => <li key={i}>{r}</li>)}
               </ul>
             </div>
           )}
 
-          <div className="text-xs text-white/40">Confidence: {plan.confidence}</div>
-        </div>
+          <div className="text-[10px] uppercase tracking-wider text-cream-dim">Confiance : {plan.confidence}</div>
+        </motion.div>
       )}
+      </AnimatePresence>
 
       {protocol && !plan && (
-        <p className="text-xs text-white/50">
-          (No LLM plan — set <span className="kbd">ANTHROPIC_API_KEY</span> in
-          .env.local to get the personalized version.)
+        <p className="text-xs text-cream-dim">
+          (Pas de plan LLM — ajoute <span className="kbd">ANTHROPIC_API_KEY</span> dans
+          .env.local pour la version personnalisée.)
         </p>
       )}
     </div>
@@ -158,9 +182,9 @@ export default function ExamPage() {
 
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="border border-white/5 rounded-lg p-3">
+    <div className="border border-cream/5 rounded-xl p-4 bg-wine-950/30">
       <div className="label">{title}</div>
-      <div className="space-y-1">{children}</div>
+      <div className="space-y-1.5 mt-1">{children}</div>
     </div>
   );
 }
@@ -168,21 +192,21 @@ function Block({ title, children }: { title: string; children: React.ReactNode }
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between">
-      <span className="text-white/60">{label}</span>
-      <span className="font-mono text-accent">{value}</span>
+      <span className="text-cream-muted">{label}</span>
+      <span className="font-mono text-champagne">{value}</span>
     </div>
   );
 }
 
 function Routine({ title, items }: { title: string; items: { time: string; action: string }[] }) {
   return (
-    <div>
+    <div className="border border-cream/5 rounded-xl p-4 bg-wine-950/30">
       <div className="label">{title}</div>
-      <ul className="space-y-1 text-sm">
+      <ul className="space-y-1.5 text-sm mt-2">
         {items?.map((it, i) => (
           <li key={i} className="flex gap-3">
-            <span className="font-mono text-accent w-20">{it.time}</span>
-            <span className="text-white/85">{it.action}</span>
+            <span className="font-mono text-xs text-champagne w-14 shrink-0">{it.time}</span>
+            <span className="text-cream/90">{it.action}</span>
           </li>
         ))}
       </ul>

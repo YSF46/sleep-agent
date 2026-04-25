@@ -1,52 +1,78 @@
 import Link from "next/link";
+import { Reveal, Stagger, StaggerItem } from "@/components/Reveal";
 
 export default function Home() {
   return (
-    <div className="space-y-8">
-      <section className="card">
-        <h1 className="text-3xl font-semibold tracking-tight">
-          Sleep optimization for students.
-        </h1>
-        <p className="mt-3 text-white/70 max-w-2xl">
-          A structured agent that diagnoses your sleep, explains the mechanism,
-          and gives you actions you can do tonight. Built around adolescent
-          sleep biology, not generic adult advice.
-        </p>
-        <div className="mt-5 flex gap-2">
-          <Link href="/onboarding" className="btn-primary">Start onboarding</Link>
-          <Link href="/dashboard" className="btn-ghost">View dashboard</Link>
-        </div>
-      </section>
+    <div className="space-y-16 pt-4">
+      <Reveal>
+        <section className="relative overflow-hidden card p-8 sm:p-12">
+          <div className="relative z-10 max-w-2xl">
+            <div className="text-[10px] uppercase tracking-[0.25em] text-champagne mb-5">
+              Sleep · Recovery · Focus
+            </div>
+            <h1 className="serif-display text-4xl sm:text-6xl leading-[1.05] text-cream">
+              Du sommeil de <span className="italic text-champagne">qualité</span>,
+              <br />
+              pas du conseil <span className="italic text-cream-muted">générique</span>.
+            </h1>
+            <p className="mt-6 text-cream-muted text-base sm:text-lg max-w-xl leading-relaxed">
+              Un agent qui diagnostique ton sommeil, t'explique le mécanisme et
+              te donne des actions à faire ce soir. Construit autour de la
+              biologie du sommeil adolescent — pas de salades pour adultes.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/onboarding" className="btn-primary">Commencer</Link>
+              <Link href="/dashboard" className="btn-ghost">Voir le dashboard</Link>
+            </div>
+          </div>
+          {/* candle glow */}
+          <div className="pointer-events-none absolute -top-32 -right-32 w-[28rem] h-[28rem] rounded-full bg-champagne/10 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-40 -left-20 w-[24rem] h-[24rem] rounded-full bg-wine-700/30 blur-3xl" />
+        </section>
+      </Reveal>
 
-      <section className="grid md:grid-cols-3 gap-4">
-        <div className="card">
-          <div className="text-xs uppercase tracking-wide text-accent">Diagnose</div>
-          <p className="mt-2 text-sm text-white/70">
-            Deterministic rules detect deprivation, social jet lag, late
-            caffeine, long naps, and slow sleep onset.
-          </p>
+      <Stagger gap={0.08}>
+        <div className="grid md:grid-cols-3 gap-5">
+          {FEATURES.map((f) => (
+            <StaggerItem key={f.title}>
+              <article className="card-soft h-full hover:border-champagne/30 transition-colors duration-500">
+                <div className="text-[10px] uppercase tracking-[0.18em] text-champagne mb-3">{f.eyebrow}</div>
+                <h3 className="serif-display text-2xl text-cream mb-2">{f.title}</h3>
+                <p className="text-sm text-cream-muted leading-relaxed">{f.body}</p>
+              </article>
+            </StaggerItem>
+          ))}
         </div>
-        <div className="card">
-          <div className="text-xs uppercase tracking-wide text-accent">Explain</div>
-          <p className="mt-2 text-sm text-white/70">
-            Every recommendation comes with the physiological mechanism,
-            grounded in named research.
-          </p>
-        </div>
-        <div className="card">
-          <div className="text-xs uppercase tracking-wide text-accent">Adapt</div>
-          <p className="mt-2 text-sm text-white/70">
-            Daily logs feed back into your scores and the agent's
-            personalization context window.
-          </p>
-        </div>
-      </section>
+      </Stagger>
 
-      <section className="card text-sm text-white/60">
-        <strong className="text-white/80">Honest caveat:</strong> this is an
-        MVP. It is not a medical device. It will not replace a sleep clinic for
-        suspected apnea, narcolepsy, or chronic insomnia.
-      </section>
+      <Reveal delay={0.1}>
+        <section className="card-soft text-sm text-cream-muted">
+          <span className="text-cream font-medium">Honnêteté.</span>{" "}
+          MVP, pas dispositif médical. Ne remplace pas une clinique du sommeil
+          en cas d'apnée suspectée, narcolepsie, ou insomnie chronique.
+        </section>
+      </Reveal>
     </div>
   );
 }
+
+const FEATURES = [
+  {
+    eyebrow: "Diagnose",
+    title: "Détecte",
+    body:
+      "Règles déterministes : privation, jet-lag du week-end, café tardif, sieste qui inverse, écrans, latence longue.",
+  },
+  {
+    eyebrow: "Explain",
+    title: "Explique",
+    body:
+      "Chaque conseil arrive avec son mécanisme physiologique, sourcé sur des études nommées — pas de slop.",
+  },
+  {
+    eyebrow: "Adapt",
+    title: "S'adapte",
+    body:
+      "Tes logs quotidiens nourrissent les scores et le contexte de l'agent. Plus tu loggues, plus c'est précis.",
+  },
+];

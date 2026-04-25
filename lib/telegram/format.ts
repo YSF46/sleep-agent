@@ -14,24 +14,22 @@ export function formatAnswer(a: {
   confidence: "high" | "medium" | "low";
   caveats?: string[];
 }): string {
-  const conf = a.confidence === "high" ? "🟢" : a.confidence === "medium" ? "🟡" : "🔴";
-  const lines: string[] = [];
-  lines.push(`<b>${esc(a.direct_answer)}</b>`);
-  lines.push("");
-  lines.push(esc(a.explanation));
-  lines.push("");
-  lines.push(`<i>${esc(a.personalized_insight)}</i>`);
-  lines.push("");
-  lines.push("<b>À faire</b>");
-  for (const step of a.action_steps) lines.push(`• ${esc(step)}`);
+  // Breathable layout: bold headline, then a thin separator before each block.
+  // Blank lines render as visible spacing in Telegram, so we use them generously.
+  const out: string[] = [];
+  out.push(`<b>${esc(a.direct_answer)}</b>`);
+  out.push("");
+  out.push(esc(a.explanation));
+  out.push("");
+  out.push(`<i>${esc(a.personalized_insight)}</i>`);
+  out.push("");
+  out.push("<b>À faire</b>");
+  for (const step of a.action_steps) out.push(`▸ ${esc(step)}`);
   if (a.caveats?.length) {
-    lines.push("");
-    lines.push("<b>Caveats</b>");
-    for (const c of a.caveats) lines.push(`· ${esc(c)}`);
+    out.push("");
+    out.push(`<i>${esc(a.caveats[0])}</i>`);
   }
-  lines.push("");
-  lines.push(`${conf} confiance ${a.confidence}`);
-  return lines.join("\n");
+  return out.join("\n");
 }
 
 export function formatScores(s: { sleepQuality: number; recovery: number; consistency: number }): string {
