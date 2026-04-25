@@ -1,5 +1,21 @@
-import { Telegraf } from "telegraf";
+import { Telegraf, Telegram } from "telegraf";
 import { message, callbackQuery } from "telegraf/filters";
+
+export async function setBotCommands(tg: Telegram) {
+  await tg.setMyCommands([
+    { command: "start", description: "Démarrer / accueil" },
+    { command: "score", description: "Voir mes scores" },
+    { command: "issues", description: "Problèmes détectés" },
+    { command: "plan", description: "Plan personnalisé" },
+    { command: "exam", description: "Protocole pré-exam" },
+    { command: "log", description: "Logger une nuit" },
+    { command: "horaires", description: "Voir / modifier l'emploi du temps" },
+    { command: "quiz", description: "Refaire l'onboarding" },
+    { command: "cancel", description: "Annuler quiz/log en cours" },
+    { command: "reset", description: "Tout effacer" },
+    { command: "help", description: "Aide" },
+  ]);
+}
 import { detectIssues } from "../analysis";
 import { recommendPlan, structuredAnswer } from "../anthropic";
 import { computeExamProtocol } from "../exam";
@@ -54,6 +70,38 @@ export function buildBot(): Telegraf {
     await quiz.abandon(ctx.chat.id);
     await log.abandon(ctx.chat.id);
     await ctx.reply("Tout effacé. Tape /start pour recommencer.");
+  });
+
+  bot.command("cancel", async (ctx) => {
+    const wasQuiz = await quiz.isQuizActive(ctx.chat.id);
+    const wasLog = await log.isActive(ctx.chat.id);
+    await quiz.abandon(ctx.chat.id);
+    await log.abandon(ctx.chat.id);
+    if (wasQuiz || wasLog) {
+      await ctx.reply("Annulé. Tu peux poser une question ou utiliser une commande.");
+    } else {
+      await ctx.reply("Rien à annuler.");
+    }
+  });
+
+  bot.command("horaires", async (ctx) => {
+    const arg = ctx.message.text.replace(/^\/horaires\s*/i, "").trim();
+    if (!arg) {
+      const s = await readStore();
+      const cur = s.profile?.scheduleNotes;
+      return ctx.reply(
+        cur
+          ? `Tes horaires actuels :\n\n${cur}\n\nPour mettre à jour, tape :\n/horaires <ton emploi du temps en texte libre>`
+          : "Pas d'horaires enregistrés. Décris-les en texte libre :\n/horaires Lundi 8h-18h, mardi 10h-17h, ..."
+      );
+    }
+    const s = await readStore();
+    if (!s.profile) return ctx.reply("Pas encore de profil. Tape /start.");
+    await patchStore((cur) => ({
+      ...cur,
+      profile: { ...cur.profile!, scheduleNotes: arg, updatedAt: new Date().toISOString() },
+    }));
+    await ctx.reply("Horaires mis à jour. L'agent en tiendra compte dans toutes les réponses.");
   });
 
   bot.command("score", async (ctx) => {
@@ -112,7 +160,9 @@ export function buildBot(): Telegraf {
         "/plan — plan personnalisé",
         "/exam YYYY-MM-DD HH:MM — protocole exam",
         "/log — logger une nuit",
+        "/horaires — voir/modifier ton emploi du temps",
         "/quiz — refaire l'onboarding",
+        "/cancel — annuler un /quiz ou /log en cours",
         "/reset — tout effacer",
         "",
         "Texte libre = question au coach.",

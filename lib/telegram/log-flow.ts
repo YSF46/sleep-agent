@@ -1,6 +1,7 @@
 import { DailyLog, DailyLogSchema } from "../types";
 import { patchStore } from "../store";
 import { clearState, getState, setState } from "./state";
+import { parseNumberLoose, parseTimeLoose } from "./parsing";
 
 type Step = { key: keyof DailyLog | "lastCaffeineTime"; q: string; type: "time" | "number"; min?: number; max?: number };
 
@@ -48,7 +49,9 @@ export async function record(
   const step = STEPS[cur.stepIdx];
   const v = coerce(step, raw.trim());
   if (v === null) {
-    const reason = step.type === "time" ? "Format HH:MM attendu." : `Nombre entre ${step.min ?? 0} et ${step.max ?? "∞"}.`;
+    const reason = step.type === "time"
+      ? "Pas compris. Formats OK : 23:30, 23h30, minuit, midi."
+      : `Nombre entre ${step.min ?? 0} et ${step.max ?? "∞"} (ou \"rien\" pour 0).`;
     return { kind: "invalid", reason, step };
   }
   cur.data[step.key as string] = v;
@@ -69,13 +72,6 @@ export async function record(
 }
 
 function coerce(step: Step, raw: string): any {
-  if (step.type === "time") {
-    return /^\d{2}:\d{2}$/.test(raw) ? raw : null;
-  }
-  const n = Number(raw);
-  if (!Number.isFinite(n)) return null;
-  const i = Math.round(n);
-  if (step.min !== undefined && i < step.min) return null;
-  if (step.max !== undefined && i > step.max) return null;
-  return i;
+  if (step.type === "time") return parseTimeLoose(raw);
+  return parseNumberLoose(raw, step.min, step.max);
 }

@@ -24,6 +24,10 @@ export const ProfileSchema = z.object({
     examPeriod: z.boolean(),
     extracurricularsAfter18: z.boolean(),
   }),
+  // Free-text weekly schedule the user can write in natural language.
+  // Injected into every prompt so the agent knows the actual constraints
+  // (early classes, evening commitments, DSTs, sport, weekend hours).
+  scheduleNotes: z.string().max(2000).optional(),
   goal: z.enum([
     "more_energy",
     "better_focus_in_class",

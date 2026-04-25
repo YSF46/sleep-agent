@@ -85,6 +85,7 @@ export function buildContextBlock(
 - Naps: ${profile.napsPerWeek}/week, ~${profile.typicalNapMinutes} min
 - Screens in bed: ${profile.screensInBedMinutes} min
 - School start: ${profile.schedule.schoolStart} | Exam period: ${profile.schedule.examPeriod} | After-school activities post-18:00: ${profile.schedule.extracurricularsAfter18}
+${profile.scheduleNotes ? `\nWEEKLY SCHEDULE (the user's actual constraints — use these, not generic assumptions):\n${profile.scheduleNotes}\n` : ""}
 
 DETECTED ISSUES (deterministic, ranked by impact):
 ${issueLines}

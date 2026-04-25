@@ -2,6 +2,7 @@ import { Markup } from "telegraf";
 import { Profile, ProfileSchema } from "../types";
 import { patchStore, readStore } from "../store";
 import { clearState, getState, setState } from "./state";
+import { parseNumberLoose, parseTimeLoose } from "./parsing";
 
 type Step =
   | { key: string; q: string; type: "choice"; options: { label: string; value: string }[] }
@@ -126,31 +127,34 @@ export async function recordAnswer(
 
 function coerce(step: Step, raw: string): any {
   if (step.type === "choice") {
-    const match = step.options.find((o) => o.value === raw || o.label.toLowerCase() === raw.toLowerCase());
+    const lower = raw.trim().toLowerCase();
+    // Match by exact value, exact label, or fuzzy "yes/no" / "oui/non"
+    const match = step.options.find(
+      (o) =>
+        o.value.toLowerCase() === lower ||
+        o.label.toLowerCase() === lower ||
+        // accept "oui"/"o" for true, "non"/"n" for false on yes/no choices
+        (o.value === "true" && /^(oui|yes|o|y|vrai)$/.test(lower)) ||
+        (o.value === "false" && /^(non|no|n|faux)$/.test(lower)),
+    );
     if (!match) return null;
     return step.key === "schedule.examPeriod" ? match.value === "true" : match.value;
   }
   if (step.type === "time") {
-    if (!/^\d{2}:\d{2}$/.test(raw)) return null;
-    const [h, m] = raw.split(":").map(Number);
-    if (h < 0 || h > 23 || m < 0 || m > 59) return null;
-    return raw;
+    return parseTimeLoose(raw);
   }
   if (step.type === "number") {
-    const n = Number(raw);
-    if (!Number.isFinite(n)) return null;
-    const i = Math.round(n);
-    if (step.min !== undefined && i < step.min) return null;
-    if (step.max !== undefined && i > step.max) return null;
-    return i;
+    return parseNumberLoose(raw, step.min, step.max);
   }
   return null;
 }
 
 function invalidReason(step: Step): string {
-  if (step.type === "time") return "Format attendu : HH:MM (ex: 23:30).";
-  if (step.type === "number") return `Donne un nombre entre ${step.min ?? 0} et ${step.max ?? "∞"}.`;
-  return "Choisis une des options.";
+  if (step.type === "time")
+    return "Pas compris. Formats OK : 23:30, 23h30, minuit, midi, 11pm.";
+  if (step.type === "number")
+    return `Donne un nombre entre ${step.min ?? 0} et ${step.max ?? "∞"} (ex: ${step.min ?? 0}, ou "rien" pour 0).`;
+  return "Choisis une des options proposées (ou tape l'intitulé exact).";
 }
 
 function setNested(obj: any, path: string, value: any) {

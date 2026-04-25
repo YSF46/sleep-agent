@@ -10,7 +10,7 @@ import path from "path";
 dotenv.config({ path: path.join(process.cwd(), ".env"), override: true });
 dotenv.config({ path: path.join(process.cwd(), ".env.local"), override: true });
 
-import { buildBot } from "../lib/telegram/bot";
+import { buildBot, setBotCommands } from "../lib/telegram/bot";
 
 async function main() {
   if (!process.env.TELEGRAM_BOT_TOKEN) {
@@ -22,18 +22,7 @@ async function main() {
   }
   const bot = buildBot();
 
-  // Set the bot's command list so /score etc. autocomplete in Telegram.
-  await bot.telegram.setMyCommands([
-    { command: "start", description: "Démarrer / accueil" },
-    { command: "score", description: "Voir mes scores" },
-    { command: "issues", description: "Problèmes détectés" },
-    { command: "plan", description: "Plan personnalisé" },
-    { command: "exam", description: "Protocole pré-exam" },
-    { command: "log", description: "Logger une nuit" },
-    { command: "quiz", description: "Refaire l'onboarding" },
-    { command: "reset", description: "Tout effacer" },
-    { command: "help", description: "Aide" },
-  ]);
+  await setBotCommands(bot.telegram);
 
   console.log("[bot] launching polling…");
   await bot.launch();
