@@ -1,0 +1,11 @@
+node_modules
+.next
+.env*.local
+.env.production
+data/*.json
+!data/.gitkeep
+.vercel
+.claude
+*.log
+.DS_Store
+
