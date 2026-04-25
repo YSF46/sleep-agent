@@ -11,22 +11,27 @@
 
 import { Redis } from "@upstash/redis";
 
+// Vercel's Upstash Marketplace integration injects either UPSTASH_REDIS_* or
+// the legacy KV_REST_API_* names depending on the SDK and integration version.
+// Support both so the user doesn't have to care which.
+function kvUrl(): string | undefined {
+  return process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
+}
+function kvToken(): string | undefined {
+  return process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+}
+
 let _redis: Redis | null = null;
 
 export function hasKV(): boolean {
-  return Boolean(
-    process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN,
-  );
+  return Boolean(kvUrl() && kvToken());
 }
 
 export function redis(): Redis {
-  if (!hasKV()) throw new Error("KV not configured");
-  if (!_redis) {
-    _redis = new Redis({
-      url: process.env.UPSTASH_REDIS_REST_URL!,
-      token: process.env.UPSTASH_REDIS_REST_TOKEN!,
-    });
-  }
+  const url = kvUrl();
+  const token = kvToken();
+  if (!url || !token) throw new Error("KV not configured");
+  if (!_redis) _redis = new Redis({ url, token });
   return _redis;
 }
 
